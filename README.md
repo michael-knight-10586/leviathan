@@ -32,7 +32,12 @@ Table: `leviathan.bronze.matches`, one row per source row
 
 Table: `leviathan.bronze.matches_quarantine`, rows with more fields than their header (raw_line, reason)
 
-Code: `src/leviathan/bronze/load.py`
+Table: `leviathan.bronze.flags`, one row per changed file per run (ADR 0006)
+
+- each changed file compared with its previous copy in landing, using the compare function
+- columns: run_date, url, landed_path, previous_path, header_changed, new_matches, edited_results, removed_rows
+
+Code: `src/leviathan/bronze/load.py` (loads rows), `src/leviathan/bronze/flags.py` (compares versions)
 
 ## Monitoring
 
