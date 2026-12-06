@@ -35,10 +35,7 @@ def parse(text):
     if not rows:
         return [], []
 
-    header = [name.strip() for name in rows[0]]
-    while header and header[-1] == "":
-        header.pop()  # trailing commas make empty column names
-    header = _unique(header)
+    header = header_of(rows[0])
 
     records, bad = [], []
     for row_no, (line, row) in enumerate(zip(lines[1:], rows[1:]), start=1):
@@ -51,6 +48,14 @@ def parse(text):
             continue
         records.append((row_no, dict(zip(header, row))))
     return records, bad
+
+
+def header_of(first_row):
+    """Column names from a file's first row: stripped, trailing empties dropped, repeats made unique."""
+    header = [name.strip() for name in first_row]
+    while header and header[-1] == "":
+        header.pop()  # trailing commas make empty column names
+    return _unique(header)
 
 
 def _unique(names):
