@@ -34,6 +34,11 @@ Table: `leviathan.bronze.matches_quarantine`, rows with more fields than their h
 
 Code: `src/leviathan/bronze/load.py`
 
+## Monitoring
+
+Dashboard `leviathan runs` (Databricks → Dashboards; definition in `dashboards/`), on SQL warehouse `leviathan-warehouse`.
+Shows the latest run, files per run by status, bronze rows per load date, files changed in the latest run, and quarantined rows.
+
 ## Tests
 
 Run `pytest` from the repo root.
