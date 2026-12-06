@@ -1,0 +1,482 @@
+{
+  "datasets": [
+    {
+      "name": "5142da12",
+      "displayName": "latest_run",
+      "queryLines": [
+        "WITH d AS (SELECT max(run_date) AS d FROM leviathan.landing.manifest)\r\n",
+        "SELECT d.d AS run_date,\r\n",
+        "  (SELECT count_if(status='changed') FROM leviathan.landing.manifest WHERE run_date=d.d) AS files_changed,\r\n",
+        "  (SELECT count_if(status='new')     FROM leviathan.landing.manifest WHERE run_date=d.d) AS files_new,\r\n",
+        "  (SELECT count_if(status='missing') FROM leviathan.landing.manifest WHERE run_date=d.d) AS files_missing,\r\n",
+        "  (SELECT count(*) FROM leviathan.bronze.matches WHERE run_date=d.d)                    AS rows_loaded,\r\n",
+        "  (SELECT count(*) FROM leviathan.bronze.matches_quarantine WHERE run_date=d.d)         AS rows_quarantined\r\n",
+        "FROM d"
+      ]
+    },
+    {
+      "name": "58b3859a",
+      "displayName": "files_per_run",
+      "queryLines": [
+        "SELECT run_date, status, count(*) AS files\r\n",
+        "FROM leviathan.landing.manifest GROUP BY run_date, status"
+      ]
+    },
+    {
+      "name": "2a1e8464",
+      "displayName": "rows_per_run",
+      "queryLines": [
+        "SELECT run_date, count(DISTINCT url) AS files, count(*) AS rows\r\n",
+        "FROM leviathan.bronze.matches GROUP BY run_date"
+      ]
+    },
+    {
+      "name": "2af82092",
+      "displayName": "changed_files",
+      "queryLines": [
+        "SELECT url, status, size_bytes, landed_path\r\n",
+        "FROM leviathan.landing.manifest\r\n",
+        "WHERE run_date = (SELECT max(run_date) FROM leviathan.landing.manifest)\r\n",
+        "  AND status <> 'unchanged'\r\n",
+        "ORDER BY url"
+      ]
+    },
+    {
+      "name": "17e396b9",
+      "displayName": "bronze_totals",
+      "queryLines": [
+        "SELECT CASE WHEN url LIKE '%/new/%' THEN 'country file (all seasons)' ELSE 'season file' END AS kind,\r\n",
+        "       count(DISTINCT url) AS files, count(*) AS rows\r\n",
+        "FROM leviathan.bronze.matches GROUP BY 1"
+      ]
+    },
+    {
+      "name": "7cbc0a9a",
+      "displayName": "quarantine",
+      "queryLines": [
+        "SELECT run_date, url, row_no, reason, raw_line FROM leviathan.bronze.matches_quarantine"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "399fd3f9",
+      "displayName": "leviathan runs",
+      "layout": [
+        {
+          "widget": {
+            "name": "de4a8524",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## leviathan runs\n",
+                    "\n",
+                    "Weekly ingest of football-data.co.uk (Tue 07:00).<br>**Landing** compares whole files: new · changed · unchanged · missing.<br>**Bronze** loads the rows of new and changed files; rows wider than their header are quarantined.<br>Docs: README and runbooks on GitHub (michael-knight-10586/leviathan)"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "latest-run",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "5142da12",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "files_changed",
+                      "expression": "`files_changed`"
+                    },
+                    {
+                      "name": "files_missing",
+                      "expression": "`files_missing`"
+                    },
+                    {
+                      "name": "files_new",
+                      "expression": "`files_new`"
+                    },
+                    {
+                      "name": "rows_loaded",
+                      "expression": "`rows_loaded`"
+                    },
+                    {
+                      "name": "rows_quarantined",
+                      "expression": "`rows_quarantined`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Latest run",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_date"
+                  },
+                  {
+                    "fieldName": "files_changed"
+                  },
+                  {
+                    "fieldName": "files_missing"
+                  },
+                  {
+                    "fieldName": "files_new"
+                  },
+                  {
+                    "fieldName": "rows_loaded"
+                  },
+                  {
+                    "fieldName": "rows_quarantined"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "files-per-run",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "58b3859a",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "daily(run_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `run_date`)"
+                    },
+                    {
+                      "name": "sum(files)",
+                      "expression": "SUM(`files`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Files per run",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(run_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(files)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "changed",
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        }
+                      },
+                      {
+                        "value": "new",
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 3
+                        }
+                      },
+                      {
+                        "value": "unchanged",
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 9
+                        }
+                      }
+                    ]
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "status"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "rows-per-run-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2a1e8464",
+                  "fields": [
+                    {
+                      "name": "daily(run_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `run_date`)"
+                    },
+                    {
+                      "name": "sum(rows)",
+                      "expression": "SUM(`rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Rows oer run",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(run_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(rows)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "changed-files-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2af82092",
+                  "fields": [
+                    {
+                      "name": "url",
+                      "expression": "`url`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "landed_path",
+                      "expression": "`landed_path`"
+                    },
+                    {
+                      "name": "size_bytes",
+                      "expression": "`size_bytes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Changed files",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "url"
+                  },
+                  {
+                    "fieldName": "status"
+                  },
+                  {
+                    "fieldName": "landed_path"
+                  },
+                  {
+                    "fieldName": "size_bytes"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "60e25127",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7cbc0a9a",
+                  "fields": [
+                    {
+                      "name": "run_date",
+                      "expression": "`run_date`"
+                    },
+                    {
+                      "name": "url",
+                      "expression": "`url`"
+                    },
+                    {
+                      "name": "reason",
+                      "expression": "`reason`"
+                    },
+                    {
+                      "name": "raw_line",
+                      "expression": "`raw_line`"
+                    },
+                    {
+                      "name": "row_no",
+                      "expression": "`row_no`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_date"
+                  },
+                  {
+                    "fieldName": "url"
+                  },
+                  {
+                    "fieldName": "reason"
+                  },
+                  {
+                    "fieldName": "raw_line"
+                  },
+                  {
+                    "fieldName": "row_no"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
