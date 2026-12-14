@@ -1,0 +1,40 @@
+# Asset Bundle: the weekly job (and, later, the silver pipeline), deployed with the Databricks CLI (ADR 0008).
+# Code is uploaded on deploy: `databricks bundle deploy -p leviathan`.
+bundle:
+  name: leviathan
+
+targets:
+  prod:
+    mode: production
+    default: true
+    workspace:
+      host: https://adb-7405608339559464.4.azuredatabricks.net
+
+resources:
+  jobs:
+    leviathan_landing:
+      name: leviathan-landing
+      schedule:
+        quartz_cron_expression: "20 0 7 ? * Tue"
+        timezone_id: Europe/London
+        pause_status: UNPAUSED
+      email_notifications:
+        on_success: [michael.knight.10586@gmail.com]
+        on_failure: [michael.knight.10586@gmail.com]
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      tasks:
+        - task_key: run_landing
+          environment_key: Default
+          notebook_task:
+            notebook_path: notebooks/run_landing.py
+        - task_key: run_bronze
+          depends_on:
+            - task_key: run_landing
+          environment_key: Default
+          notebook_task:
+            notebook_path: notebooks/run_bronze.py
