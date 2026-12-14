@@ -9,6 +9,7 @@ targets:
     default: true
     workspace:
       host: https://adb-7405608339559464.4.azuredatabricks.net
+      root_path: /Workspace/Users/michael.knight.10586@outlook.com/.bundle/${bundle.name}/${bundle.target}
 
 resources:
   jobs:
