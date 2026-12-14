@@ -1,6 +1,6 @@
 # 0005 Silver uses Lakeflow Declarative Pipelines
 
-Status: Proposed, 2026-12-06
+Status: Accepted, 2026-12-14
 
 ## Context
 Landing and bronze run as a job: Python steps written in order (imperative).
