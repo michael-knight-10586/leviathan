@@ -23,3 +23,23 @@ def test_blank_values_become_null(spark):
 def test_trace_columns_follow_the_grammar(spark):
     df = from_bronze(bronze_rows(spark, {"FTHG": "2"}))
     assert df.columns[:3] == ["sys_url", "sys_run_date", "sys_row_no"]
+
+
+def test_division_season_date(spark):
+    from leviathan.silver.transform import add_division_season_date
+
+    rows = [
+        ("https://www.football-data.co.uk/mmz4281/9394/E0.csv", None, "14/08/93"),
+        ("https://www.football-data.co.uk/mmz4281/2627/E0.csv", None, "06/12/2026"),
+        ("https://www.football-data.co.uk/new/JPN.csv", "2025/2026", "25/11/2026"),
+        ("https://www.football-data.co.uk/new/USA.csv", "2026", "not a date"),
+    ]
+    df = add_division_season_date(
+        spark.createDataFrame(rows, "sys_url string, sys_season string, event_date string"))
+    got = [(r.sys_division, r.sys_season, r.event_date) for r in df.collect()]
+    assert got == [
+        ("E0", 1994, date(1993, 8, 14)),
+        ("E0", 2027, date(2026, 12, 6)),
+        ("JPN", 2026, date(2026, 11, 25)),
+        ("USA", 2026, None),
+    ]
