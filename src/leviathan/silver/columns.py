@@ -1,6 +1,6 @@
 """Silver columns: each silver name and the source column names it is taken from.
 
-Names follow the grammar category_detail_..._detail (archive silver_standardized.py).
+Names follow ADR 0010.
 Where a column has several source names, the first one present in a row is used,
 e.g. event_goals_home takes FTHG, or HG in the "new" files (archive merge rules).
 Source names not listed here or in DROPPED are not in silver.
