@@ -9,6 +9,7 @@ which differ between leagues and seasons (e.g. FTHG and HG are both home goals).
 ## Decision
 Silver is one table, leviathan.silver.matches, built in one step from bronze.
 Column names follow ADR 0010. Season is the year it ends (2025/2026 → 2026). Dates are real dates.
+Goals, stats and odds are numbers.
 Each league gets a standard code from the league list (ADR 0011).
 
 ## Consequences

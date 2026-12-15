@@ -53,3 +53,28 @@ def add_division_season_date(df):
                       F.format_string("%04d-%s-%s", year, F.lpad(month, 2, "0"), F.lpad(day, 2, "0")),
                       "yyyy-MM-dd"))
     )
+
+
+TEXT = {"event_home", "event_away", "event_ftr", "event_htr", "event_kickoff_time", "event_referee"}
+
+
+def number_type(name):
+    """The number type for a silver column, or None if it stays as it is.
+
+    Whole numbers: match stats (goals, shots, cards…) and bookmaker counts.
+    Decimals: odds, handicap lines and expected goals.
+    Unchanged: sys_ columns, event_date and the text columns in TEXT.
+    """
+    if name in TEXT or name == "event_date" or name.startswith("sys_"):
+        return None
+    if name.startswith("bkmkr_"):
+        return "int" if name.endswith("_count") else "double"
+    return "double" if name.startswith("event_xg_") else "int"
+
+
+def to_numbers(df):
+    """Stats and odds as numbers; a value that isn't a number becomes null."""
+    return df.select(*[
+        F.col(c).try_cast(number_type(c)).alias(c) if number_type(c) else F.col(c)
+        for c in df.columns
+    ])

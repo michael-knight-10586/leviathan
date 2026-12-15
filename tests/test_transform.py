@@ -43,3 +43,24 @@ def test_division_season_date(spark):
         ("JPN", 2026, date(2026, 11, 25)),
         ("USA", 2026, None),
     ]
+
+
+def test_number_types():
+    from leviathan.silver.transform import number_type
+
+    assert number_type("event_goals_home") == "int"
+    assert number_type("event_xg_home") == "double"
+    assert number_type("bkmkr_bet365_ftr_closing_home") == "double"
+    assert number_type("bkmkr_betbrain_ftr_opening_count") == "int"
+    assert number_type("event_home") is None
+    assert number_type("sys_season") is None
+
+
+def test_to_numbers(spark):
+    from leviathan.silver.transform import to_numbers
+
+    df = spark.createDataFrame(
+        [("2", "1.91", "Leeds"), ("n/a", "x", "Spurs")],
+        "event_goals_home string, bkmkr_bet365_ftr_closing_home string, event_home string")
+    rows = [tuple(r) for r in to_numbers(df).collect()]
+    assert rows == [(2, 1.91, "Leeds"), (None, None, "Spurs")]
