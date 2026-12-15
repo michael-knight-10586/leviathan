@@ -78,3 +78,32 @@ def to_numbers(df):
         F.col(c).try_cast(number_type(c)).alias(c) if number_type(c) else F.col(c)
         for c in df.columns
     ])
+
+
+def add_league(df, leagues):
+    """Each match's standard league code, name, type, tier and class from the league list (ADR 0011).
+
+    Matched on division for season files (E0) and division_league for snapshot files
+    (JPN_J1 League). Matches with no league in the list are kept, with these columns null,
+    so the pipeline can report them.
+    """
+    match_key = F.concat_ws("_", "sys_division", "sys_league")   # skips a null league: E0
+    list_key = F.when(F.col("league_type") == "snapshot",
+                      F.concat_ws("_", "division", "league_code")).otherwise(F.col("league_code"))
+    league_columns = leagues.select(
+        list_key.alias("_league_key"),
+        F.col("league_code_canonical").alias("sys_league_code"),
+        F.col("league_name").alias("sys_league_name"),
+        F.col("league_type").alias("sys_league_type"),
+        F.col("country").alias("_list_country"),
+        F.col("division").alias("_list_division"),
+        F.col("tier").try_cast("int").alias("sys_tier"),
+        F.col("class").try_cast("int").alias("sys_class"),
+    )
+    return (
+        df.withColumn("_league_key", match_key)
+          .join(F.broadcast(league_columns), "_league_key", "left")
+          .withColumn("sys_country", F.coalesce("_list_country", "sys_country"))
+          .withColumn("sys_division", F.coalesce("_list_division", "sys_division"))
+          .drop("_league_key", "_list_country", "_list_division")
+    )

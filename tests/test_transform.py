@@ -64,3 +64,23 @@ def test_to_numbers(spark):
         "event_goals_home string, bkmkr_bet365_ftr_closing_home string, event_home string")
     rows = [tuple(r) for r in to_numbers(df).collect()]
     assert rows == [(2, 1.91, "Leeds"), (None, None, "Spurs")]
+
+
+def test_add_league(spark):
+    from leviathan.silver.transform import add_league
+
+    leagues = spark.createDataFrame(
+        [("E0", "England", "Premier League", "E0", "English Premier League", "season", "1", "1"),
+         ("J1 League", "Japan", "JPN", "JPN1", "J1 League", "snapshot", "1", "4")],
+        "league_code string, country string, division string, league_code_canonical string, "
+        "league_name string, league_type string, tier string, class string")
+    matches = spark.createDataFrame(
+        [("E0", None, None), ("JPN", "J1 League", "Japan"), ("KOR", "K League 1", "Korea")],
+        "sys_division string, sys_league string, sys_country string")
+    got = sorted((r.sys_league_code or "", r.sys_division, r.sys_tier, r.sys_country)
+                 for r in add_league(matches, leagues).collect())
+    assert got == [
+        ("", "KOR", None, "Korea"),              # not in the list: kept, reported later
+        ("E0", "Premier League", 1, "England"),  # sys_division from the list, as in the archive
+        ("JPN1", "JPN", 1, "Japan"),
+    ]
