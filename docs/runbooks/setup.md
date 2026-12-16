@@ -30,7 +30,7 @@ From the repo on main:
 databricks bundle validate -p leviathan
 databricks bundle deploy -p leviathan
 ```
-Creates the job `leviathan-landing` (landing → bronze → silver, Tue 07:00) and the pipeline `leviathan-silver`.
+Creates the job `leviathan-weekly` (landing → bronze → silver, Tue 07:00) and the pipeline `leviathan-silver`.
 
 ## 5. First run
 ```

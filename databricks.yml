@@ -27,7 +27,7 @@ resources:
 
   jobs:
     leviathan_landing:
-      name: leviathan-landing
+      name: leviathan-weekly
       schedule:
         quartz_cron_expression: "20 0 7 ? * Tue"
         timezone_id: Europe/London

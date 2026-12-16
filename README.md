@@ -59,7 +59,7 @@ Code: `src/leviathan/silver/columns.py` (names), `transform.py` (steps), `pipeli
 
 ## Weekly job
 
-Job `leviathan-landing` (Tue 07:00): landing → bronze → silver.
+Job `leviathan-weekly` (Tue 07:00): landing → bronze → silver.
 Job and pipeline are defined in `databricks.yml` (ADR 0008); deploy with `databricks bundle deploy -p leviathan`.
 
 ## Monitoring
