@@ -1,16 +1,19 @@
 # Runbook: Landing
 
-## Run (until the weekly job exists)
-1. Workspace → leviathan Git folder → Pull.
-2. In a notebook on serverless:
+## Run
+Runs as task run_landing in the weekly job (Tue 07:00). The whole job by hand, from the repo on main:
+```
+databricks bundle run leviathan_landing -p leviathan
+```
+Landing alone, in a notebook on serverless (uses the code from the last `databricks bundle deploy`):
    ```python
    import sys
    user = spark.sql("SELECT current_user()").first()[0]
-   sys.path.insert(0, f"/Workspace/Users/{user}/leviathan/src")
+   sys.path.insert(0, f"/Workspace/Users/{user}/.bundle/leviathan/prod/files/src")
    from leviathan.landing.manifest import run
    print(run(spark))
    ```
-3. Takes about 5 minutes; longer if the site is slow.
+Takes about 5 minutes; longer if the site is slow.
 
 ## Expected
 Summary of counts: new / changed / unchanged / missing, plus pages_added / pages_removed.

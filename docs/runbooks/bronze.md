@@ -1,18 +1,18 @@
 # Runbook: Bronze
 
 ## Run (after landing, same day)
-1. Workspace → leviathan Git folder → Pull.
-2. In a notebook on serverless:
+Runs as task run_bronze in the weekly job. Bronze alone, in a notebook on serverless
+(uses the code from the last `databricks bundle deploy`):
    ```python
    import sys
    user = spark.sql("SELECT current_user()").first()[0]
-   sys.path.insert(0, f"/Workspace/Users/{user}/leviathan/src")
+   sys.path.insert(0, f"/Workspace/Users/{user}/.bundle/leviathan/prod/files/src")
    from leviathan.bronze import flags, load
    print(load.run(spark))
    print(flags.run(spark))
    ```
-3. Loads only files landed that day (new or changed in the manifest). Prints progress per 50 files.
-4. Then compares each changed file with its previous copy in landing, into `leviathan.bronze.flags`.
+Loads only files landed that day (new or changed in the manifest). Prints progress per 50 files.
+Then compares each changed file with its previous copy in landing, into `leviathan.bronze.flags`.
 
 ## Expected
 Load: counts of files, rows, quarantined. In season: a few dozen files.
@@ -22,7 +22,7 @@ In season: new_matches > 0, the other three 0.
 ## If it stops
 | Message | Meaning | Action |
 |---|---|---|
-| ModuleNotFoundError | Old code or stale session | Pull, then `%restart_python`, rerun |
+| ModuleNotFoundError | Old code or stale session | `databricks bundle deploy -p leviathan`, then `%restart_python`, rerun |
 | File not found on a landed_path | Landing incomplete | Rerun landing, then bronze |
 
 Rerunning is always safe: each file's rows are replaced, and the day's flag rows are replaced.
