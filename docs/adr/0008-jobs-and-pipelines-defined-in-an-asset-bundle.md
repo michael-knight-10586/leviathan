@@ -14,4 +14,4 @@ an Asset Bundle, and created or updated with the Databricks CLI: databricks bund
 
 ## Consequences
 Job and pipeline are versioned and reviewed like code; one deploy rebuilds them.
-The UI-made job is deleted once the bundle's job runs, so only one runs.
+They can't be edited in the Databricks UI; changes go through databricks.yml and a deploy.
