@@ -22,7 +22,7 @@ P1,Portugal,Primeira Liga,P1,Portuguese Primeira Liga,season,1,2,TRUE,01/08/1993
 T1,Turkey,Super Lig,T1,Turkish Super Lig,season,1,4,TRUE,01/08/1993,
 G1,Greece,Super League,G1,Greek Super League,season,1,3,TRUE,01/08/1993,
 Copa De La Liga Profesional,Argentina,ARG,ARG_cup,Copa De La Liga Profesional,snapshot,1,4,TRUE,31/12/2025,
-Torneo De La Liga Profesional,Argentina,ARG,ARG1,Torneo De La Liga Profesional,snapshot,1,4,TRUE,31/12/2025,
+Liga Profesional,Argentina,ARG,ARG1,Argentine Liga Profesional,snapshot,1,4,TRUE,31/12/2025,
 Bundesliga,Austria,AUT,AUT1,Austrian Bundesliga,snapshot,1,4,TRUE,31/12/2025,
 Serie A,Brazil,BRA,BRA1,Brazilian Serie A,snapshot,1,4,TRUE,31/12/2025,
 Super League,China,CHN,CHN1,Chinese Super League,snapshot,1,4,TRUE,31/12/2025,
