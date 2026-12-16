@@ -39,6 +39,27 @@ Table: `leviathan.bronze.flags`, one row per changed file per run (ADR 0006)
 
 Code: `src/leviathan/bronze/load.py` (loads rows), `src/leviathan/bronze/flags.py` (compares versions)
 
+## Silver
+
+One row per match, with fixed column names and formats for every league (ADR 0009).
+Built by the Lakeflow pipeline `leviathan-silver` (ADR 0005), after bronze in the weekly job.
+
+Table: `leviathan.silver.matches`, one row per match
+
+- columns named sys_, event_, bkmkr_ (ADR 0010), e.g. event_goals_home, bkmkr_bet365_ftr_closing_home
+- season is the year it ends; dates are dates; goals, stats and odds are numbers
+- lineage: sys_url, sys_run_date, sys_row_no
+- checks: has_date (row dropped), has_teams, has_result, known_league (counted, kept)
+
+Table: `leviathan.silver.leagues`, the league list from `config/dim_leagues.csv` (ADR 0011)
+
+Code: `src/leviathan/silver/columns.py` (names), `transform.py` (steps), `pipeline.py` (tables)
+
+## Weekly job
+
+Job `leviathan-landing` (Tue 07:00): landing → bronze → silver.
+Job and pipeline are defined in `databricks.yml` (ADR 0008); deploy with `databricks bundle deploy -p leviathan`.
+
 ## Monitoring
 
 Dashboard `leviathan runs` (Databricks → Dashboards; definition in `dashboards/`), on SQL warehouse `leviathan-warehouse`.
@@ -48,3 +69,4 @@ Shows the latest run, files per run by status, bronze rows per load date, files 
 
 Run `pytest` from the repo root.
 Covers functions that need no internet or Databricks; `run()` is checked by running it in Databricks.
+Silver tests need PySpark and Java; without them they're skipped.
