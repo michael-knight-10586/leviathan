@@ -49,6 +49,8 @@ Table: `leviathan.silver.matches`, one row per match
 - columns named sys_, event_, bkmkr_ (ADR 0010), e.g. event_goals_home, bkmkr_bet365_ftr_closing_home
 - season is the year it ends; dates are dates; goals, stats and odds are numbers
 - lineage: sys_url, sys_run_date, sys_row_no
+- sys_division follows the league list: league name for season files (Premier League),
+  file code for snapshot files (JPN); use sys_league_code to identify a league
 - checks: has_date (row dropped), has_teams, has_result, known_league (counted, kept)
 
 Table: `leviathan.silver.leagues`, the league list from `config/dim_leagues.csv` (ADR 0011)
