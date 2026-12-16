@@ -21,9 +21,15 @@ Add or change its row in config/dim_leagues.csv, with a record under ADR 0007. C
 | column | season row (e.g. E0) | snapshot row (e.g. JPN) |
 |---|---|---|
 | league_code | file code: E0 | League value from the data: J1 League |
+| country | England | Japan |
 | division | league name: Premier League | file code: JPN |
 | league_code_canonical | standard code: E0 | standard code: JPN1 |
+| league_name | English Premier League | J1 League |
 | league_type | season | snapshot |
+| tier | 1 = top division, 2 = second… | 1 |
+| class | quality 1–4, 1 = elite | 4 |
+| is_active, first_seen_date | not used by silver; TRUE and the date first added | |
+| notes | free text | |
 
 Then merge, `databricks bundle deploy -p leviathan`, and run the pipeline.
 
